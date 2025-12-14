@@ -38,7 +38,7 @@ gym.register(
 ##
 
 gym.register(
-    id="Isaac-Navigation-Flat-H1-Depth-v0",
+    id="Isaac-Navigation-Flat-H1-Vision-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -48,7 +48,7 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Navigation-Flat-H1-Depth-Play-v0",
+    id="Isaac-Navigation-Flat-H1-Vision-Play-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -58,7 +58,7 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Navigation-Flat-H1-Depth-RNN-v0",
+    id="Isaac-Navigation-Flat-H1-Vision-RNN-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -68,7 +68,7 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Navigation-Flat-H1-Depth-RNN-Play-v0",
+    id="Isaac-Navigation-Flat-H1-Vision-RNN-Play-v0",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -255,5 +255,49 @@ gym.register(
     kwargs={
         "env_cfg_entry_point": f"{__name__}.navigation_env_cfg:H1NavigationRoughVisionScannerEnvCfg_PLAY",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_scanner_rnn_cfg:H1NavigationDepthScannerRNNRunnerCfg",
+    },
+)
+
+##
+# Real-World Testing Environments - Warehouse/Hospital
+##
+
+gym.register(
+    id="Isaac-Navigation-Warehouse-H1-Vision-RNN-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationWarehouseEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Navigation-Hospital-H1-Vision-RNN-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationHospitalEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Navigation-Warehouse-H1-Vision-RNN-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationWarehouseRoughEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Navigation-Hospital-H1-Vision-RNN-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationHospitalRoughEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
     },
 )

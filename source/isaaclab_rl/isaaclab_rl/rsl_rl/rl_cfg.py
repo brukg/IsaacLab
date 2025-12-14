@@ -158,12 +158,12 @@ class RslRlActorCriticDepthCNNCfg:
 class RslRlActorCriticDepthCNNRecurrentCfg:
     """Configuration for actor-critic networks with depth camera and recurrent layers.
 
-    Note: Currently uses custom ActorCriticDepthCNNRecurrent implementation.
-    TODO: Migrate to generic ActorCriticCNNRecurrent when available in rsl_rl.
+    Now uses the ActorCriticCNNRecurrent implementation which properly handles
+    separate 1D and 2D observations with CNN encoding and RNN temporal processing.
     """
 
-    class_name: str = "ActorCriticDepthCNNRecurrent"
-    """The policy class name. Uses custom ActorCriticDepthCNNRecurrent."""
+    class_name: str = "ActorCriticCNNRecurrent"
+    """The policy class name. Uses ActorCriticCNNRecurrent."""
 
     init_noise_std: float = MISSING
     """The initial noise standard deviation for the policy."""
@@ -177,26 +177,60 @@ class RslRlActorCriticDepthCNNRecurrentCfg:
     activation: str = MISSING
     """The activation function for networks."""
 
-    num_actor_obs_prop: int = 13
-    """Number of proprioceptive observations (without depth). Default is 13 for navigation."""
+    actor_cnn_cfg: dict | None = None
+    """Configuration for actor CNN. If None, uses default depth CNN config."""
 
-    obs_depth_shape: tuple[int, int] = (53, 30)
-    """Shape of depth observations (height, width). Default is (53, 30)."""
+    critic_cnn_cfg: dict | None = None
+    """Configuration for critic CNN. If None, uses default depth CNN config."""
 
     rnn_type: str = "lstm"
     """The type of RNN to use. Either 'lstm' or 'gru'. Default is 'lstm'."""
 
-    rnn_input_size: int = 256
-    """The input size for the RNN. Default is 256."""
-
-    rnn_hidden_size: int = 256
-    """The hidden size for the RNN. Default is 256."""
+    rnn_hidden_dim: int = 256
+    """The hidden dimension for the RNN. Default is 256."""
 
     rnn_num_layers: int = 1
     """The number of RNN layers. Default is 1."""
 
+    # Deprecated fields kept for backwards compatibility
+    num_actor_obs_prop: int = 13
+    """[Deprecated] Number of proprioceptive observations. Not used by ActorCriticCNNRecurrent."""
+
+    obs_depth_shape: tuple[int, int] = (53, 30)
+    """[Deprecated] Shape of depth observations. Not used by ActorCriticCNNRecurrent."""
+
+    rnn_input_size: int = 256
+    """[Deprecated] Use rnn_hidden_dim instead."""
+
+    rnn_hidden_size: int = 256
+    """[Deprecated] Use rnn_hidden_dim instead."""
+
     num_critic_obs_prop: int = 13
-    """Number of critic proprioceptive observations (without depth). Default is 13."""
+    """[Deprecated] Number of critic proprioceptive observations. Not used by ActorCriticCNNRecurrent."""
+
+    def __post_init__(self):
+        """Set default CNN configs if not provided."""
+        # Default depth CNN configuration matching our DepthOnlyFCBackbone
+        if self.actor_cnn_cfg is None:
+            self.actor_cnn_cfg = {
+                "output_channels": [16, 32],  # 2 conv layers
+                "kernel_size": [5, 3],        # Kernel sizes
+                "stride": 1,                   # Stride 1
+                "padding": "none",             # No padding (reduces dims)
+                "activation": self.activation if hasattr(self, 'activation') and self.activation != MISSING else "elu",
+                "max_pool": [True, True],      # Max pool after each conv
+                "flatten": True,               # Must flatten for RNN input
+            }
+        if self.critic_cnn_cfg is None:
+            self.critic_cnn_cfg = {
+                "output_channels": [16, 32],
+                "kernel_size": [5, 3],
+                "stride": 1,
+                "padding": "none",
+                "activation": self.activation if hasattr(self, 'activation') and self.activation != MISSING else "elu",
+                "max_pool": [True, True],
+                "flatten": True,
+            }
 
 
 ############################

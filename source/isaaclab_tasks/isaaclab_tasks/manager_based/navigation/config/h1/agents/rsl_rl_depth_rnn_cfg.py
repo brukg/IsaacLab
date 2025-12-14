@@ -34,15 +34,11 @@ class H1NavigationDepthCNNRNNRunnerCfg(RslRlOnPolicyRunnerCfg):
         actor_hidden_dims=[512, 256, 128],
         critic_hidden_dims=[512, 256, 128],
         activation="elu",
-        # Proprio: base_lin_vel(3) + base_ang_vel(3) + projected_gravity(3) + pose_command(4) = 13
-        num_actor_obs_prop=13,
-        num_critic_obs_prop=13,
-        # Depth camera: 53×30 = 1590 pixels
-        obs_depth_shape=(53, 30),
+        # CNN configs use defaults from __post_init__ (16, 32 channels with 5x3 kernels)
+        # This matches the non-RNN depth CNN configuration
         # RNN configuration
         rnn_type="lstm",
-        rnn_input_size=256,
-        rnn_hidden_size=256,
+        rnn_hidden_dim=256,
         rnn_num_layers=1,
     )
 

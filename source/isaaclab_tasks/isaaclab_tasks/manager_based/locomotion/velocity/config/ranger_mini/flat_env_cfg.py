@@ -122,19 +122,20 @@ class RangerMiniFlatEnvCfg(LocomotionVelocityRoughEnvCfg):
         # Penalize roll and pitch angular velocity (should stay upright)
         self.rewards.ang_vel_xy_l2.weight = -0.5
 
-        # Penalize high torques
-        self.rewards.dof_torques_l2.weight = -1.0e-4
+        # Penalize high torques (reduced due to 8 joints vs 2 for Carter)
+        # Omni-wheel needs constant torque on steering joints, so use very small penalty
+        self.rewards.dof_torques_l2.weight = -5.0e-6
 
-        # Penalize high accelerations
-        self.rewards.dof_acc_l2.weight = -1.0e-6
+        # Penalize high accelerations (reduced due to 8 joints)
+        self.rewards.dof_acc_l2.weight = -1.0e-7
 
-        # Penalize high action rates
-        self.rewards.action_rate_l2.weight = -0.005
+        # Penalize high action rates (reduced due to 8 actions vs 2)
+        self.rewards.action_rate_l2.weight = -0.001
 
         # Remove foot-related rewards (not applicable for wheeled robots)
         self.rewards.feet_air_time = None
         self.rewards.undesired_contacts = None
-        self.rewards.flat_orientation_l2.weight = -1.0
+        self.rewards.flat_orientation_l2.weight = -0.5  # Reduced from -1.0
         self.rewards.dof_pos_limits = None
 
         # ------------------------------
