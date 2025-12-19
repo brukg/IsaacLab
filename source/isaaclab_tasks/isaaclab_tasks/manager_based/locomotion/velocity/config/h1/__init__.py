@@ -157,3 +157,29 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_cnn_rnn_cfg:H1RoughDepthCNNRecurrentRunnerCfg",
     },
 )
+
+
+##
+# AMP Trajectory Mimic environments (for loading loco-mujoco trained policies)
+##
+
+gym.register(
+    id="Isaac-H1-AMP-Mimic-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.amp_mimic_env_cfg:H1AMPMimicEnvCfg",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_amp_ppo_cfg:H1AMPMimicPPORunnerCfg",
+    },
+)
+
+
+gym.register(
+    id="Isaac-H1-AMP-Mimic-Play-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.amp_mimic_env_cfg:H1AMPMimicEnvCfg_PLAY",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_amp_ppo_cfg:H1AMPMimicPPORunnerCfg",
+    },
+)
