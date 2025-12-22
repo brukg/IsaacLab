@@ -281,23 +281,3 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
     },
 )
-
-gym.register(
-    id="Isaac-Navigation-Warehouse-H1-Vision-RNN-v0",
-    entry_point="isaaclab.envs:ManagerBasedRLEnv",
-    disable_env_checker=True,
-    kwargs={
-        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationWarehouseRoughEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
-    },
-)
-
-gym.register(
-    id="Isaac-Navigation-Hospital-H1-Vision-RNN-v0",
-    entry_point="isaaclab.envs:ManagerBasedRLEnv",
-    disable_env_checker=True,
-    kwargs={
-        "env_cfg_entry_point": f"{__name__}.warehouse_env_cfg:H1NavigationHospitalRoughEnvCfg",
-        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_depth_rnn_cfg:H1NavigationDepthCNNRNNRunnerCfg",
-    },
-)
