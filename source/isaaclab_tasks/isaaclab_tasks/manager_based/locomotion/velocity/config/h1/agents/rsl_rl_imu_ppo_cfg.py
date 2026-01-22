@@ -10,28 +10,28 @@ from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, R
 
 @configclass
 class H1RoughIMUPPORunnerCfg(RslRlOnPolicyRunnerCfg):
-    num_steps_per_env = 24
+    num_steps_per_env = 12  # Reduced for higher reactivity (was 24)
     max_iterations = 3000
     save_interval = 50
     experiment_name = "h1_rough_imu"
     policy = RslRlPpoActorCriticCfg(
         init_noise_std=1.0,
-        actor_obs_normalization=False,
-        critic_obs_normalization=False,
-        actor_hidden_dims=[512, 256, 128],
-        critic_hidden_dims=[512, 256, 128],
+        actor_obs_normalization=True,  # Enabled for stable IMU processing
+        critic_obs_normalization=True,  # Enabled for stable value estimation
+        actor_hidden_dims=[256, 256, 128],  # Reduced first layer for faster inference
+        critic_hidden_dims=[256, 256, 128],  # Reduced first layer for faster inference
         activation="elu",
     )
     algorithm = RslRlPpoAlgorithmCfg(
         value_loss_coef=1.0,
         use_clipped_value_loss=True,
         clip_param=0.2,
-        entropy_coef=0.01,
+        entropy_coef=0.02,  # Increased for better exploration of recovery behaviors (was 0.01)
         num_learning_epochs=5,
         num_mini_batches=4,
-        learning_rate=1.0e-3,
+        learning_rate=2.0e-3,  # Increased for faster adaptation (was 1.0e-3)
         schedule="adaptive",
-        gamma=0.99,
+        gamma=0.97,  # Reduced for shorter-term focus on stability (was 0.99)
         lam=0.95,
         desired_kl=0.01,
         max_grad_norm=1.0,
