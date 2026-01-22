@@ -1,4 +1,4 @@
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# Copyright (c) 2022-2026, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -59,13 +59,24 @@ simulation_app = app_launcher.app
 """Rest everything follows."""
 
 
-import gymnasium as gym
 import logging
+
+import gymnasium as gym
 import torch
 
-from isaaclab.devices import Se3Gamepad, Se3GamepadCfg, Se3Keyboard, Se3KeyboardCfg, Se3SpaceMouse, Se3SpaceMouseCfg
+from isaaclab.devices import (
+    Se2Keyboard,
+    Se2KeyboardCfg,
+    Se3Gamepad,
+    Se3GamepadCfg,
+    Se3Keyboard,
+    Se3KeyboardCfg,
+    Se3SpaceMouse,
+    Se3SpaceMouseCfg,
+)
 from isaaclab.devices.openxr import remove_camera_configs
 from isaaclab.devices.teleop_device_factory import create_teleop_device
+from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 
 import isaaclab_tasks  # noqa: F401
@@ -93,6 +104,11 @@ def main() -> None:
     # parse configuration
     env_cfg = parse_env_cfg(args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs)
     env_cfg.env_name = args_cli.task
+    if not isinstance(env_cfg, ManagerBasedRLEnvCfg):
+        raise ValueError(
+            "Teleoperation is only supported for ManagerBasedRLEnv environments. "
+            f"Received environment config type: {type(env_cfg).__name__}"
+        )
     # modify configuration
     env_cfg.terminations.time_out = None
     if "Lift" in args_cli.task:
@@ -162,6 +178,11 @@ def main() -> None:
         nonlocal teleoperation_active
         teleoperation_active = False
         print("Teleoperation deactivated")
+
+    def toggle_teleoperation() -> None:
+        nonlocal teleoperation_active
+        teleoperation_active = not teleoperation_active
+        print(f"Teleoperation toggled: {teleoperation_active}")
 
     # Create device config if not already in env_cfg
     teleoperation_callbacks: dict[str, Callable[[], None]] = {
@@ -236,6 +257,13 @@ def main() -> None:
     teleop_interface.reset()
 
     print("Teleoperation started. Press 'R' to reset the environment.")
+
+    # Create separate keyboard listener for non-keyboard teleop devices (e.g., handtracking, spacemouse)
+    # to allow R/S key controls without conflicting with the main teleop interface
+    if not isinstance(teleop_interface, (Se3Keyboard, Se3Gamepad)):
+        keyboard = Se2Keyboard(Se2KeyboardCfg())
+        keyboard.add_callback("R", reset_recording_instance)
+        keyboard.add_callback("S", toggle_teleoperation)
 
     # simulate environment
     while simulation_app.is_running():
